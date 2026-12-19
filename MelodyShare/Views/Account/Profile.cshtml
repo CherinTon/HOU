@@ -1,0 +1,75 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    var tab = ViewBag.ActiveTab as string ?? "profile";
+    var p = Model.Profile;
+}
+
+<div class="profile-head">
+    <span class="avatar xl" style="--hue:@p.DisplayName.HueOf()">@p.DisplayName.Initials()</span>
+    <div class="min-w-0">
+        <div class="eyebrow">@p.Role</div>
+        <h1 class="mb-1">@p.DisplayName</h1>
+        <div class="text-body-secondary small">@p.Email · tham gia @p.JoinedOn.ToString("dd/MM/yyyy")</div>
+    </div>
+    <a class="btn btn-outline-secondary ms-auto" href="/u/@User.UserId()"><i class="bi bi-person-badge"></i> Xem trang công khai</a>
+</div>
+
+<div class="stat-strip">
+    <a class="stat-tile" asp-controller="Songs" asp-action="Mine"><i class="bi bi-music-note-beamed"></i><div><b>@Model.SongCount</b><span>bài đã tải lên</span></div></a>
+    <a class="stat-tile" asp-controller="Playlists" asp-action="Index"><i class="bi bi-list-stars"></i><div><b>@Model.PlaylistCount</b><span>playlist</span></div></a>
+    <a class="stat-tile" asp-controller="Favorites" asp-action="Index"><i class="bi bi-heart"></i><div><b>@Model.FavoriteCount</b><span>bài yêu thích</span></div></a>
+    <div class="stat-tile"><i class="bi bi-headphones"></i><div><b>@Model.TotalPlays.ToVnNumber()</b><span>lượt nghe bài của bạn</span></div></div>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link @(tab == "profile" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#tabProfile" type="button"><i class="bi bi-person"></i> Thông tin cá nhân</button></li>
+    <li class="nav-item"><button class="nav-link @(tab == "password" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#tabPassword" type="button"><i class="bi bi-key"></i> Đổi mật khẩu</button></li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade @(tab == "profile" ? "show active" : "")" id="tabProfile">
+        <form asp-action="Profile" method="post" class="panel form-narrow">
+            <div class="mb-3">
+                <label class="form-label">Email đăng nhập</label>
+                <input class="form-control" value="@p.Email" disabled />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Profile.DisplayName" class="form-label"></label>
+                <input asp-for="Profile.DisplayName" class="form-control" />
+                <span asp-validation-for="Profile.DisplayName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Profile.Bio" class="form-label"></label>
+                <textarea asp-for="Profile.Bio" class="form-control" rows="3" placeholder="Giới thiệu ngắn hiện trên trang cá nhân"></textarea>
+                <span asp-validation-for="Profile.Bio" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Lưu hồ sơ</button>
+        </form>
+    </div>
+    <div class="tab-pane fade @(tab == "password" ? "show active" : "")" id="tabPassword">
+        <form asp-action="ChangePassword" method="post" class="panel form-narrow">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <div class="mb-3">
+                <label asp-for="Password.CurrentPassword" class="form-label"></label>
+                <input asp-for="Password.CurrentPassword" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password.CurrentPassword" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password.NewPassword" class="form-label"></label>
+                <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password.NewPassword" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Password.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password.ConfirmPassword" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-key"></i> Đổi mật khẩu</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

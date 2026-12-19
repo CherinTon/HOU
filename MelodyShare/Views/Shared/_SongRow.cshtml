@@ -1,0 +1,44 @@
+@model SongCardViewModel
+@{
+    var index = ViewData["Index"] as int? ?? 0;
+    var playlistId = ViewData["PlaylistId"] as int?;
+    var showStatus = ViewData["ShowStatus"] as bool? ?? false;
+}
+<div class="song-row" data-song="@Model.ToPlayerJson(ViewData["Token"] as string)" data-song-id="@Model.Id">
+    <div class="row-index">
+        <span class="num">@(index > 0 ? index.ToString() : "")</span>
+        <button type="button" class="row-play js-play" aria-label="Phát @Model.Title"><i class="bi bi-play-fill"></i></button>
+    </div>
+    <div class="row-cover"><partial name="_Cover" model="Model" /></div>
+    <div class="row-main min-w-0">
+        <a class="song-title text-truncate" asp-controller="Songs" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+        <div class="song-artist text-truncate">
+            @Model.Artist · <a class="text-reset" href="/u/@Model.UploaderId">@Model.UploaderName</a>
+        </div>
+    </div>
+    <div class="row-genre d-none d-md-block"><span class="genre-dot" style="--c:@Model.GenreColor">@Model.GenreName</span></div>
+    @if (showStatus)
+    {
+        <div class="row-status d-none d-sm-block">
+            <span class="badge @Model.Status.StatusBadge()">@Model.Status.DisplayName()</span>
+            <i class="bi @Model.Visibility.VisibilityIcon() text-body-secondary ms-1" title="@Model.Visibility.DisplayName()"></i>
+        </div>
+    }
+    <div class="row-plays d-none d-sm-block" title="Lượt nghe"><i class="bi bi-headphones"></i> <span class="js-play-count" data-song-id="@Model.Id">@Model.PlayCount.ToCompact()</span></div>
+    <div class="row-duration">@Model.DurationSeconds.ToDuration()</div>
+    <div class="row-actions">
+        <button type="button" class="fav-btn js-fav @(Model.IsFavorite ? "on" : "")" data-song-id="@Model.Id" title="Yêu thích">
+            <i class="bi @(Model.IsFavorite ? "bi-heart-fill" : "bi-heart")"></i>
+        </button>
+        @if (playlistId.HasValue)
+        {
+            <button type="button" class="icon-btn sm js-pl-move" data-dir="-1" title="Lên trên"><i class="bi bi-arrow-up"></i></button>
+            <button type="button" class="icon-btn sm js-pl-move" data-dir="1" title="Xuống dưới"><i class="bi bi-arrow-down"></i></button>
+            <button type="button" class="icon-btn sm text-danger js-pl-remove" title="Xoá khỏi playlist"><i class="bi bi-x-lg"></i></button>
+        }
+        else if (User.Identity?.IsAuthenticated == true && Model.Status == SongStatus.Approved && (Model.Visibility == SongVisibility.Public || Model.UploaderId == User.UserId()))
+        {
+            <button type="button" class="icon-btn sm js-add-playlist" data-song-id="@Model.Id" title="Thêm vào playlist"><i class="bi bi-plus-circle"></i></button>
+        }
+    </div>
+</div>

@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Giới thiệu";
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Đề 22 · Lập trình Web nâng cao</div>
+        <h1>Về MelodyShare</h1>
+        <p class="text-body-secondary mb-0">Ứng dụng chia sẻ âm nhạc trực tuyến xây dựng bằng ASP.NET Core MVC.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <h2 class="panel-title"><i class="bi bi-check2-circle"></i> Chức năng chính</h2>
+            <ul class="feature-list">
+                <li><i class="bi bi-cloud-arrow-up"></i><div><b>Tải nhạc lên</b><span>MP3, WAV, OGG, M4A, FLAC tối đa 20 MB, kiểm tra chữ ký file; ảnh bìa tuỳ chọn; ba phạm vi chia sẻ: công khai, chỉ người có link, riêng tư.</span></div></li>
+                <li><i class="bi bi-list-stars"></i><div><b>Playlist & yêu thích</b><span>Tạo playlist, thêm / xoá / sắp xếp bài bằng AJAX, chia sẻ playlist bằng link riêng; thả tim bài hát.</span></div></li>
+                <li><i class="bi bi-share"></i><div><b>Chia sẻ nội dung</b><span>Link ngắn /s/… cho bài hát, /p/… cho playlist, nút chia sẻ mạng xã hội, đếm lượt chia sẻ; bình luận và báo cáo vi phạm.</span></div></li>
+                <li><i class="bi bi-shield-check"></i><div><b>Quản trị nội dung</b><span>Kiểm duyệt bài mới, ẩn bài vi phạm, xử lý báo cáo, quản lý thể loại, phân quyền và khoá tài khoản.</span></div></li>
+                <li><i class="bi bi-bar-chart-line"></i><div><b>Thống kê</b><span>Lượt nghe theo ngày, theo thể loại, số bài tải lên theo tháng, top bài hát và người đăng; xuất CSV.</span></div></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel mb-4">
+            <h2 class="panel-title"><i class="bi bi-cpu"></i> Công nghệ</h2>
+            <div class="tech-tags">
+                <span>ASP.NET Core 8 MVC</span><span>Entity Framework Core</span><span>SQL Server</span><span>ASP.NET Core Identity</span>
+                <span>Cookie Authentication</span><span>Session</span><span>IMemoryCache</span><span>Response Caching</span>
+                <span>Fetch API / AJAX</span><span>Bootstrap 5</span><span>Chart.js</span><span>xUnit</span>
+            </div>
+        </div>
+        <div class="panel">
+            <h2 class="panel-title"><i class="bi bi-person-gear"></i> Vai trò</h2>
+            <table class="table table-sm mb-0 align-middle">
+                <tr><td><span class="badge badge-soft-muted">Khách</span></td><td class="small">Nghe, tìm kiếm, xem playlist công khai, mở link chia sẻ.</td></tr>
+                <tr><td><span class="badge badge-soft-success">Thành viên</span></td><td class="small">Tải nhạc, playlist, yêu thích, bình luận, báo cáo.</td></tr>
+                <tr><td><span class="badge badge-soft-warning">Kiểm duyệt viên</span></td><td class="small">Duyệt / ẩn bài, xử lý báo cáo, thể loại, thống kê.</td></tr>
+                <tr><td><span class="badge badge-soft-danger">Quản trị viên</span></td><td class="small">Toàn quyền, thêm quản lý tài khoản và phân quyền.</td></tr>
+            </table>
+        </div>
+    </div>
+</div>

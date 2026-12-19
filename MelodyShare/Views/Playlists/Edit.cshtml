@@ -1,0 +1,18 @@
+@model PlaylistFormViewModel
+@{
+    ViewData["Title"] = "Sửa playlist";
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Playlist</div>
+        <h1>Sửa playlist</h1>
+    </div>
+</div>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="panel form-narrow">
+    <partial name="_PlaylistForm" model="Model" />
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Lưu thay đổi</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Huỷ</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

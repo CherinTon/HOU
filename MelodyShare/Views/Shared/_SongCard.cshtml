@@ -1,0 +1,26 @@
+@model SongCardViewModel
+<article class="song-card" data-song="@Model.ToPlayerJson(ViewData["Token"] as string)" data-song-id="@Model.Id">
+    <div class="song-card-cover">
+        <partial name="_Cover" model="Model" />
+        <button type="button" class="play-fab js-play" title="Phát bài này" aria-label="Phát @Model.Title"><i class="bi bi-play-fill"></i></button>
+        @if (Model.Status != SongStatus.Approved)
+        {
+            <span class="cover-badge @Model.Status.StatusBadge()">@Model.Status.DisplayName()</span>
+        }
+        else if (Model.Visibility != SongVisibility.Public)
+        {
+            <span class="cover-badge badge-soft-muted"><i class="bi @Model.Visibility.VisibilityIcon()"></i> @Model.Visibility.DisplayName()</span>
+        }
+    </div>
+    <div class="song-card-body">
+        <a class="song-title text-truncate" asp-controller="Songs" asp-action="Details" asp-route-id="@Model.Id" title="@Model.Title">@Model.Title</a>
+        <div class="song-artist text-truncate">@Model.Artist</div>
+        <div class="song-meta">
+            <span class="genre-dot" style="--c:@Model.GenreColor">@Model.GenreName</span>
+            <span title="Lượt nghe"><i class="bi bi-headphones"></i> <span class="js-play-count" data-song-id="@Model.Id">@Model.PlayCount.ToCompact()</span></span>
+            <button type="button" class="fav-btn js-fav @(Model.IsFavorite ? "on" : "")" data-song-id="@Model.Id" title="Yêu thích">
+                <i class="bi @(Model.IsFavorite ? "bi-heart-fill" : "bi-heart")"></i> <span class="js-fav-count">@Model.FavoriteCount</span>
+            </button>
+        </div>
+    </div>
+</article>

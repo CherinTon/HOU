@@ -1,0 +1,47 @@
+@model PagedResult<SongCardViewModel>
+@{
+    ViewData["Title"] = "Khám phá bài hát";
+    var query = (SongQuery)ViewBag.Query;
+    var recent = (List<string>)ViewBag.RecentSearches;
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Khám phá</div>
+        <h1>Bài hát cộng đồng chia sẻ</h1>
+        <p class="text-body-secondary mb-0">Tìm theo tên bài, nghệ sĩ, album hoặc người đăng. Kết quả cập nhật ngay khi gõ (AJAX).</p>
+    </div>
+</div>
+
+<form class="filter-bar" id="songFilter" data-url="@Url.Action("Search")" data-target="#songResults" autocomplete="off">
+    <div class="filter-search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="keyword" id="keyword" value="@query.Keyword" placeholder="Nhập từ khoá..." />
+    </div>
+    <select name="genreId" id="genreId" class="form-select" asp-items="ViewBag.Genres">
+        <option value="">Tất cả thể loại</option>
+    </select>
+    <select name="sort" id="sort" class="form-select">
+        @foreach (var sort in Enum.GetValues<SongSort>())
+        {
+            <option value="@sort" selected="@(sort == query.Sort)">@sort.DisplayName()</option>
+        }
+    </select>
+    <input type="hidden" name="page" value="@Model.Page" />
+    <button type="button" class="btn btn-outline-secondary" id="resetFilter" title="Xoá bộ lọc"><i class="bi bi-x-lg"></i></button>
+</form>
+
+@if (recent.Count > 0)
+{
+    <div class="recent-searches">
+        <span class="small text-body-secondary"><i class="bi bi-clock-history"></i> Tìm gần đây (lưu trong Session):</span>
+        @foreach (var k in recent)
+        {
+            <button type="button" class="chip js-recent" data-keyword="@k">@k</button>
+        }
+    </div>
+}
+
+<div id="songResults" class="ajax-region">
+    <partial name="_SongGrid" model="Model" />
+</div>

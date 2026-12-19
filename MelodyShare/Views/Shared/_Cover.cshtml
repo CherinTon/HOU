@@ -1,0 +1,12 @@
+@model SongCardViewModel
+@* Ảnh bìa: dùng ảnh tải lên nếu có, nếu không vẽ nền gradient theo màu thể loại. *@
+@if (Model.HasCover)
+{
+    <img class="cover-img" src="/Songs/Cover/@Model.Id" alt="Ảnh bìa @Model.Title" loading="lazy" />
+}
+else
+{
+    <div class="cover-gen" style="--c:@Model.GenreColor; --hue:@Model.Title.HueOf()">
+        <span>@Model.Title.Initials()</span>
+    </div>
+}

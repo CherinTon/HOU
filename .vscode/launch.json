@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "MelodyShare (http://localhost:5222)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/MelodyShare/bin/Debug/net8.0/MelodyShare.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}/MelodyShare",
+            "stopAtEntry": false,
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+            },
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_URLS": "http://localhost:5222"
+            },
+            "sourceFileMap": {
+                "/Views": "${workspaceFolder}/MelodyShare/Views"
+            }
+        }
+    ]
+}

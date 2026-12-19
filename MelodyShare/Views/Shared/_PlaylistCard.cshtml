@@ -1,0 +1,23 @@
+@model PlaylistCardViewModel
+@{
+    var colors = Model.Colors.Count > 0 ? Model.Colors : new[] { "#7c3aed" };
+}
+<a class="playlist-card" asp-controller="Playlists" asp-action="Details" asp-route-id="@Model.Id">
+    <div class="mosaic mosaic-@Math.Min(colors.Count, 4)">
+        @foreach (var c in colors.Take(4))
+        {
+            <span style="--c:@c"></span>
+        }
+        <i class="bi bi-music-note-list"></i>
+    </div>
+    <div class="playlist-body">
+        <div class="song-title text-truncate">@Model.Name</div>
+        <div class="song-artist text-truncate">
+            @if (!Model.IsPublic)
+            {
+                <i class="bi bi-lock" title="Riêng tư"></i>
+            }
+            @Model.OwnerName · @Model.SongCount bài · @Model.TotalSeconds.ToDuration()
+        </div>
+    </div>
+</a>

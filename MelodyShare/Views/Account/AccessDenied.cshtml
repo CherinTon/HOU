@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+<div class="status-page">
+    <div class="status-icon"><i class="bi bi-shield-lock"></i></div>
+    <div class="status-code">403</div>
+    <h1>Bạn không có quyền truy cập trang này</h1>
+    <p class="text-body-secondary">Chức năng này chỉ dành cho ban quản trị. Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ quản trị viên.</p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Trang chủ</a>
+        <form asp-action="Logout" method="post"><button class="btn btn-outline-secondary" type="submit"><i class="bi bi-arrow-repeat"></i> Đăng nhập tài khoản khác</button></form>
+    </div>
+</div>

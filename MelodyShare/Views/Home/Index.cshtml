@@ -1,0 +1,118 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var name = Context.Session.GetString(SessionKeys.DisplayName);
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <div class="eyebrow"><i class="bi bi-soundwave"></i> Cộng đồng chia sẻ âm nhạc</div>
+        <h1>@(signedIn && name != null ? $"Xin chào, {name}!" : "Nghe, chia sẻ và lưu giữ những giai điệu bạn yêu.")</h1>
+        <p>Tải lên bản thu của bạn, tạo playlist theo tâm trạng, gửi link cho bạn bè và khám phá âm nhạc từ cộng đồng.</p>
+        <div class="d-flex flex-wrap gap-2">
+            @if (signedIn)
+            {
+                <a class="btn btn-light btn-lg rounded-pill px-4" asp-controller="Songs" asp-action="Upload"><i class="bi bi-cloud-arrow-up"></i> Tải nhạc lên</a>
+                <a class="btn btn-outline-light btn-lg rounded-pill px-4" asp-controller="Playlists" asp-action="Index"><i class="bi bi-list-stars"></i> Playlist của tôi</a>
+            }
+            else
+            {
+                <a class="btn btn-light btn-lg rounded-pill px-4" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> Tham gia miễn phí</a>
+                <a class="btn btn-outline-light btn-lg rounded-pill px-4" asp-controller="Songs" asp-action="Index"><i class="bi bi-compass"></i> Nghe thử ngay</a>
+            }
+        </div>
+    </div>
+    <div class="hero-eq" aria-hidden="true">
+        @for (var bar = 0; bar < 14; bar++)
+        {
+            <span style="--i:@bar"></span>
+        }
+    </div>
+</section>
+
+<div class="stat-strip">
+    <div class="stat-tile"><i class="bi bi-music-note-beamed"></i><div><b>@Model.Counters.Songs.ToVnNumber()</b><span>bài hát công khai</span></div></div>
+    <div class="stat-tile"><i class="bi bi-people"></i><div><b>@Model.Counters.Members.ToVnNumber()</b><span>thành viên</span></div></div>
+    <div class="stat-tile"><i class="bi bi-collection-play"></i><div><b>@Model.Counters.Playlists.ToVnNumber()</b><span>playlist công khai</span></div></div>
+    <div class="stat-tile"><i class="bi bi-headphones"></i><div><b>@Model.Counters.Plays.ToVnNumber()</b><span>lượt nghe</span></div></div>
+</div>
+
+@if (Model.RecentlyPlayed.Count > 0)
+{
+    <section class="section">
+        <div class="section-head">
+            <h2><i class="bi bi-clock-history"></i> Nghe gần đây</h2>
+        </div>
+        <div class="song-grid compact" data-queue>
+            @foreach (var song in Model.RecentlyPlayed)
+            {
+                <partial name="_SongCard" model="song" />
+            }
+        </div>
+    </section>
+}
+
+<section class="section">
+    <div class="section-head">
+        <h2><i class="bi bi-fire"></i> Thịnh hành tuần này</h2>
+        <a asp-controller="Songs" asp-action="Index" asp-route-sort="MostPlayed">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="song-grid" data-queue>
+        @foreach (var song in Model.Trending)
+        {
+            <partial name="_SongCard" model="song" />
+        }
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2><i class="bi bi-tags"></i> Thể loại</h2>
+    </div>
+    <div class="genre-chips">
+        @foreach (var g in Model.Genres)
+        {
+            <a class="genre-chip" style="--c:@g.ColorHex" asp-controller="Songs" asp-action="Index" asp-route-genreId="@g.Id">
+                <span>@g.Name</span><small>@g.SongCount bài</small>
+            </a>
+        }
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="section">
+            <div class="section-head">
+                <h2><i class="bi bi-stars"></i> Mới tải lên</h2>
+                <a asp-controller="Songs" asp-action="Index" asp-route-sort="Newest">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="panel p-0">
+                <div class="song-list" data-queue>
+                    @{ var i = 1; }
+                    @foreach (var song in Model.Newest)
+                    {
+                        ViewData["Index"] = i++;
+                        <partial name="_SongRow" model="song" />
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="section">
+            <div class="section-head">
+                <h2><i class="bi bi-collection-play"></i> Playlist nổi bật</h2>
+                <a asp-controller="Playlists" asp-action="Discover">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="playlist-grid two">
+                @foreach (var p in Model.Playlists)
+                {
+                    <partial name="_PlaylistCard" model="p" />
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="cache-note"><i class="bi bi-lightning-charge"></i> Dữ liệu dùng chung trên trang này được cache 60 giây (IMemoryCache) · trang dựng lúc @Model.GeneratedAt.ToString("HH:mm:ss")</div>

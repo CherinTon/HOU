@@ -1,0 +1,149 @@
+@model ModerationPageViewModel
+@{
+    ViewData["Title"] = "Kiểm duyệt nội dung";
+    var tabs = new (string Key, string Label, int? Count)[]
+    {
+        ("pending", "Chờ duyệt", Model.PendingCount),
+        ("reports", "Báo cáo vi phạm", Model.OpenReportCount),
+        ("hidden", "Đã ẩn", Model.HiddenCount),
+        ("rejected", "Bị từ chối", null),
+        ("all", "Tất cả bài hát", null)
+    };
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Quản trị</div>
+        <h1>Kiểm duyệt nội dung</h1>
+        <p class="text-body-secondary mb-0">Duyệt bài hát mới, ẩn bài vi phạm và xử lý báo cáo từ cộng đồng. Thao tác lưu ngay bằng AJAX.</p>
+    </div>
+</div>
+
+<div class="tabs-pill mb-3">
+    @foreach (var t in tabs)
+    {
+        <a class="@(Model.Tab == t.Key ? "active" : "")" asp-action="Index" asp-route-tab="@t.Key">@t.Label @if (t.Count.HasValue) { <span>@t.Count</span> }</a>
+    }
+</div>
+
+@if (Model.Tab == "reports")
+{
+    @if (Model.Reports.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-flag"></i><p>Chưa có báo cáo nào.</p></div>
+    }
+    else
+    {
+        <div class="panel p-0 table-responsive">
+            <table class="table table-hover align-middle mb-0 mod-table">
+                <thead><tr><th>Bài hát</th><th>Lý do</th><th>Người báo cáo</th><th>Thời gian</th><th>Trạng thái</th><th class="text-end">Xử lý</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Reports)
+                {
+                    <tr data-report-id="@r.Id">
+                        <td>
+                            <a class="fw-semibold" asp-controller="Songs" asp-action="Details" asp-route-id="@r.SongId">@r.SongTitle</a>
+                            <div class="small text-body-secondary">@r.SongArtist · <span class="badge @r.SongStatus.StatusBadge()">@r.SongStatus.DisplayName()</span></div>
+                        </td>
+                        <td>
+                            <div>@r.Reason.DisplayName()</div>
+                            @if (!string.IsNullOrEmpty(r.Details))
+                            {
+                                <div class="small text-body-secondary">“@r.Details”</div>
+                            }
+                        </td>
+                        <td>@r.ReporterName</td>
+                        <td class="small">@r.CreatedAt.ToString("dd/MM HH:mm")</td>
+                        <td class="js-report-status">
+                            @if (r.Status == ReportStatus.Open)
+                            {
+                                <span class="badge badge-soft-warning">@r.Status.DisplayName()</span>
+                            }
+                            else
+                            {
+                                <span class="badge @(r.Status == ReportStatus.Resolved ? "badge-soft-success" : "badge-soft-muted")">@r.Status.DisplayName()</span>
+                                <div class="small text-body-secondary">@r.HandledByName · @r.HandledAt?.ToString("dd/MM HH:mm")</div>
+                                @if (!string.IsNullOrEmpty(r.HandlerNote))
+                                {
+                                    <div class="small text-body-secondary">@r.HandlerNote</div>
+                                }
+                            }
+                        </td>
+                        <td class="text-end text-nowrap js-report-actions">
+                            @if (r.Status == ReportStatus.Open)
+                            {
+                                <button type="button" class="btn btn-sm btn-danger js-report" data-status="Resolved" data-hide="true"><i class="bi bi-eye-slash"></i> Ẩn bài</button>
+                                <button type="button" class="btn btn-sm btn-outline-success js-report" data-status="Resolved" data-hide="false"><i class="bi bi-check2"></i> Đã xử lý</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary js-report" data-status="Dismissed" data-hide="false">Bỏ qua</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else
+{
+    @if (Model.Songs.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-shield-check"></i><p>Không có bài hát nào ở mục này. Tuyệt vời!</p></div>
+    }
+    else
+    {
+        <div class="mod-list" data-queue>
+            @foreach (var item in Model.Songs)
+            {
+                var s = item.Song;
+                <div class="mod-item" data-song="@s.ToPlayerJson()" data-song-id="@s.Id">
+                    <div class="mod-cover"><partial name="_Cover" model="s" /><button type="button" class="row-play js-play" aria-label="Nghe thử"><i class="bi bi-play-fill"></i></button></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a class="song-title" asp-controller="Songs" asp-action="Details" asp-route-id="@s.Id">@s.Title</a>
+                            <span class="badge js-status-badge @s.Status.StatusBadge()">@s.Status.DisplayName()</span>
+                            @if (item.OpenReports > 0)
+                            {
+                                <span class="badge badge-soft-danger"><i class="bi bi-flag"></i> @item.OpenReports báo cáo</span>
+                            }
+                        </div>
+                        <div class="small text-body-secondary">
+                            @s.Artist · <span class="genre-dot" style="--c:@s.GenreColor">@s.GenreName</span> ·
+                            đăng bởi <a href="/u/@s.UploaderId">@s.UploaderName</a> · @s.CreatedAt.ToRelative() ·
+                            <i class="bi @s.Visibility.VisibilityIcon()"></i> @s.Visibility.DisplayName()
+                        </div>
+                        <div class="small text-body-secondary"><i class="bi bi-file-earmark-music"></i> @item.OriginalFileName · @item.FileSize.ToFileSize() · @s.DurationSeconds.ToDuration()</div>
+                        <div class="small text-warning-emphasis js-note @(string.IsNullOrEmpty(item.ModerationNote) ? "d-none" : "")"><i class="bi bi-chat-left-text"></i> <span>@item.ModerationNote</span></div>
+                    </div>
+                    <div class="mod-actions">
+                        <button type="button" class="btn btn-sm btn-success js-mod" data-status="Approved" disabled="@(s.Status == SongStatus.Approved)"><i class="bi bi-check2"></i> Duyệt</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning js-mod" data-status="Rejected" disabled="@(s.Status == SongStatus.Rejected)"><i class="bi bi-x-circle"></i> Từ chối</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger js-mod" data-status="Hidden" disabled="@(s.Status == SongStatus.Hidden)"><i class="bi bi-eye-slash"></i> Ẩn</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="noteForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="noteTitle">Ghi chú</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="noteText" id="noteLabel">Lý do (người đăng sẽ thấy)</label>
+                <textarea class="form-control" id="noteText" rows="3" maxlength="300"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>MelodyShare.initModeration();</script>
+}

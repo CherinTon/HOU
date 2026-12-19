@@ -1,0 +1,20 @@
+@model PagedResult<SongCardViewModel>
+@if (Model.TotalCount == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-music-note-beamed"></i>
+        <p>Không tìm thấy bài hát phù hợp.</p>
+        <span class="small">Thử từ khoá khác hoặc bỏ bớt bộ lọc.</span>
+    </div>
+}
+else
+{
+    <div class="result-info">Hiển thị <b>@Model.FirstIndex - @Model.LastIndex</b> / @Model.TotalCount bài hát</div>
+    <div class="song-grid" data-queue>
+        @foreach (var song in Model.Items)
+        {
+            <partial name="_SongCard" model="song" />
+        }
+    </div>
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages)" />
+}

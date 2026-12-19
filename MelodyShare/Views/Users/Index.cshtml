@@ -1,0 +1,34 @@
+@model List<UserRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    var role = ViewBag.Role as string;
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Quản trị viên</div>
+        <h1>Quản lý tài khoản</h1>
+        <p class="text-body-secondary mb-0">Phân quyền và khoá tài khoản. Thay đổi có hiệu lực ngay (security stamp được làm mới).</p>
+    </div>
+</div>
+
+<form class="filter-bar" id="userFilter" data-url="@Url.Action("Search")" data-target="#userResults" autocomplete="off">
+    <div class="filter-search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="keyword" value="@ViewBag.Keyword" placeholder="Tìm theo tên hoặc email..." />
+    </div>
+    <select name="role" class="form-select">
+        <option value="">Tất cả vai trò</option>
+        @foreach (var r in AppRoles.All)
+        {
+            <option value="@r" selected="@(r == role)">@AppRoles.DisplayName(r)</option>
+        }
+    </select>
+</form>
+
+<div id="userResults" class="ajax-region">
+    <partial name="_UserTable" model="Model" />
+</div>
+
+@section Scripts {
+    <script>MelodyShare.initUsers();</script>
+}

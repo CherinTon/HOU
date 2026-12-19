@@ -1,0 +1,124 @@
+@model PlaylistDetailsViewModel
+@{
+    var info = Model.Info;
+    ViewData["Title"] = info.Name;
+    var shareUrl = (string)ViewBag.ShareUrl;
+    var colors = info.Colors.Count > 0 ? info.Colors : new[] { "#7c3aed" };
+    if (Model.IsOwner)
+    {
+        ViewData["PlaylistId"] = info.Id;
+    }
+}
+
+<section class="collection-head" style="--c:@colors[0]">
+    <div class="collection-art">
+        <div class="mosaic mosaic-@Math.Min(colors.Count, 4)">
+            @foreach (var c in colors.Take(4))
+            {
+                <span style="--c:@c"></span>
+            }
+            <i class="bi bi-music-note-list"></i>
+        </div>
+    </div>
+    <div class="min-w-0 flex-grow-1">
+        <div class="eyebrow">
+            @if (info.IsPublic)
+            {
+                <span><i class="bi bi-globe2"></i> Playlist công khai</span>
+            }
+            else
+            {
+                <span><i class="bi bi-lock"></i> Playlist riêng tư</span>
+            }
+            @if (Model.ViaShareLink)
+            {
+                <span class="badge badge-soft-success ms-2"><i class="bi bi-link-45deg"></i> Mở qua link chia sẻ</span>
+            }
+        </div>
+        <h1>@info.Name</h1>
+        @if (!string.IsNullOrEmpty(info.Description))
+        {
+            <p class="text-body-secondary mb-2">@info.Description</p>
+        }
+        <div class="hero-meta">
+            <a class="d-inline-flex align-items-center gap-2 text-reset" href="/u/@info.OwnerId">
+                <span class="avatar sm" style="--hue:@info.OwnerName.HueOf()">@info.OwnerName.Initials()</span>@info.OwnerName
+            </a>
+            <span>@Model.Songs.Count bài</span>
+            <span>@Model.Songs.Sum(s => s.DurationSeconds).ToDuration()</span>
+            <span>Cập nhật @info.UpdatedAt.ToRelative()</span>
+        </div>
+        <div class="hero-actions">
+            @if (Model.Songs.Count > 0)
+            {
+                <button type="button" class="btn btn-primary btn-lg rounded-pill px-4 js-play-all" data-target="#playlistSongs"><i class="bi bi-play-fill"></i> Phát tất cả</button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill js-play-all" data-target="#playlistSongs" data-shuffle="1"><i class="bi bi-shuffle"></i> Trộn bài</button>
+            }
+            @if (Model.IsOwner || info.IsPublic)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary rounded-pill" data-bs-toggle="dropdown" type="button"><i class="bi bi-share"></i> Chia sẻ</button>
+                    <div class="dropdown-menu share-menu p-3 shadow">
+                        <label class="form-label small text-body-secondary">Link chia sẻ playlist</label>
+                        <div class="input-group mb-2">
+                            <input class="form-control" id="playlistShareUrl" value="@shareUrl" readonly />
+                            <button class="btn btn-primary js-copy" type="button" data-url="@shareUrl" data-source="#playlistShareUrl"><i class="bi bi-clipboard"></i> Sao chép</button>
+                        </div>
+                        @if (Model.IsOwner)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-warning" id="resetShareLink" data-id="@info.Id"><i class="bi bi-arrow-repeat"></i> Tạo link mới (vô hiệu link cũ)</button>
+                            @if (!info.IsPublic)
+                            {
+                                <div class="small text-body-secondary mt-2">Playlist riêng tư: chỉ ai có link này mới xem được.</div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+            @if (Model.IsOwner)
+            {
+                <a class="btn btn-outline-secondary rounded-pill" asp-action="Edit" asp-route-id="@info.Id"><i class="bi bi-pencil"></i> Sửa</a>
+            }
+            @if (Model.IsOwner || User.IsInRole(AppRoles.Admin))
+            {
+                <form asp-action="Delete" asp-route-id="@info.Id" method="post" class="d-inline" data-confirm="Xoá playlist &quot;@info.Name&quot;? Bài hát trong playlist không bị xoá.">
+                    <button class="btn btn-outline-danger rounded-pill" type="submit"><i class="bi bi-trash"></i> Xoá</button>
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.HiddenCount > 0)
+{
+    <div class="alert alert-secondary small"><i class="bi bi-eye-slash"></i> @Model.HiddenCount bài trong playlist hiện không khả dụng (đang chờ duyệt, bị ẩn hoặc đã chuyển riêng tư) nên không hiển thị.</div>
+}
+
+@if (Model.Songs.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-music-note-list"></i>
+        <p>Playlist chưa có bài hát nào.</p>
+        @if (Model.IsOwner)
+        {
+            <a class="btn btn-primary btn-sm" asp-controller="Songs" asp-action="Index">Tìm bài để thêm</a>
+        }
+    </div>
+}
+else
+{
+    <div class="panel p-0">
+        <div class="song-list" id="playlistSongs" data-queue data-playlist-id="@(Model.IsOwner ? info.Id.ToString() : null)">
+            @{ var i = 1; }
+            @foreach (var song in Model.Songs)
+            {
+                ViewData["Index"] = i++;
+                <partial name="_SongRow" model="song" />
+            }
+        </div>
+    </div>
+    @if (Model.IsOwner)
+    {
+        <div class="small text-body-secondary mt-2"><i class="bi bi-info-circle"></i> Dùng nút mũi tên để sắp xếp, nút <i class="bi bi-x-lg"></i> để bỏ bài khỏi playlist (lưu ngay bằng AJAX).</div>
+    }
+}

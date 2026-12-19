@@ -1,0 +1,47 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="auth-wrap">
+    <partial name="_AuthAside" />
+    <div class="auth-card">
+        <h1>Đăng nhập</h1>
+        <p class="text-body-secondary">Chưa có tài khoản? <a asp-action="Register">Đăng ký miễn phí</a></p>
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control form-control-lg" placeholder="ban@melodyshare.vn" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</button>
+        </form>
+
+        <div class="demo-accounts">
+            <div class="small fw-semibold mb-2"><i class="bi bi-key"></i> Tài khoản dùng thử (bấm để điền)</div>
+            <button type="button" class="demo-acc" data-email="admin@melodyshare.vn" data-pass="Admin@123"><span class="badge badge-soft-danger">Quản trị</span> admin@melodyshare.vn</button>
+            <button type="button" class="demo-acc" data-email="kiemduyet@melodyshare.vn" data-pass="Moder@123"><span class="badge badge-soft-warning">Kiểm duyệt</span> kiemduyet@melodyshare.vn</button>
+            <button type="button" class="demo-acc" data-email="minhanh@melodyshare.vn" data-pass="Member@123"><span class="badge badge-soft-success">Thành viên</span> minhanh@melodyshare.vn</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.demo-acc').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('Email').value = b.dataset.email;
+            document.getElementById('Password').value = b.dataset.pass;
+        }));
+    </script>
+}

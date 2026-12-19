@@ -1,0 +1,196 @@
+@model SongDetailsViewModel
+@{
+    var song = Model.Card;
+    ViewData["Title"] = song.Title;
+    var viaShare = ViewBag.ViaShareLink as bool? ?? false;
+    var token = viaShare && song.Visibility == SongVisibility.Unlisted ? Model.ShareToken : null;
+    ViewData["Token"] = token;
+    var shareUrl = (string)ViewBag.ShareUrl;
+    var canCollect = Model.IsAuthenticated && song.Status == SongStatus.Approved
+                     && (song.Visibility == SongVisibility.Public || song.UploaderId == User.UserId());
+}
+
+@if (song.Status != SongStatus.Approved)
+{
+    <div class="alert @(song.Status == SongStatus.Pending ? "alert-warning" : "alert-danger") d-flex gap-2 align-items-start">
+        <i class="bi @(song.Status == SongStatus.Pending ? "bi-hourglass-split" : "bi-exclamation-octagon") fs-5"></i>
+        <div>
+            <b>@song.Status.DisplayName()</b> — bài hát chỉ hiển thị với người đăng và ban kiểm duyệt.
+            @if (!string.IsNullOrEmpty(Model.ModerationNote))
+            {
+                <div class="small">Ghi chú kiểm duyệt: @Model.ModerationNote</div>
+            }
+        </div>
+    </div>
+}
+
+<section class="song-hero" data-queue style="--c:@song.GenreColor">
+    <div class="hero-cover" data-song="@song.ToPlayerJson(token)" data-song-id="@song.Id">
+        <partial name="_Cover" model="song" />
+    </div>
+    <div class="hero-info min-w-0">
+        <div class="eyebrow"><i class="bi @song.Visibility.VisibilityIcon()"></i> @song.Visibility.DisplayName() · <span class="genre-dot" style="--c:@song.GenreColor">@song.GenreName</span></div>
+        <h1 class="hero-title">@song.Title</h1>
+        <div class="hero-sub">
+            <span class="fw-semibold">@song.Artist</span>
+            @if (!string.IsNullOrEmpty(song.Album))
+            {
+                <span> · Album <i>@song.Album</i></span>
+            }
+        </div>
+        <div class="hero-meta">
+            <a class="d-inline-flex align-items-center gap-2 text-reset" href="/u/@song.UploaderId">
+                <span class="avatar sm" style="--hue:@song.UploaderName.HueOf()">@song.UploaderName.Initials()</span>@song.UploaderName
+            </a>
+            <span>@song.CreatedAt.ToString("dd/MM/yyyy")</span>
+            <span><i class="bi bi-clock"></i> @song.DurationSeconds.ToDuration()</span>
+            <span><i class="bi bi-headphones"></i> <span class="js-play-count" data-song-id="@song.Id">@song.PlayCount.ToVnNumber()</span> lượt nghe</span>
+            <span><i class="bi bi-share"></i> <span id="shareCount">@Model.ShareCount</span> lượt chia sẻ</span>
+            <span><i class="bi bi-collection-play"></i> có trong @Model.PlaylistCount playlist</span>
+        </div>
+
+        <div class="hero-actions" data-song-id="@song.Id">
+            <button type="button" class="btn btn-primary btn-lg rounded-pill px-4 js-play" data-target-song="@song.Id"><i class="bi bi-play-fill"></i> Phát</button>
+            @if (Model.IsAuthenticated)
+            {
+                <button type="button" class="btn btn-outline-secondary rounded-pill js-fav @(song.IsFavorite ? "on" : "")" data-song-id="@song.Id" disabled="@(!canCollect && !song.IsFavorite)">
+                    <i class="bi @(song.IsFavorite ? "bi-heart-fill" : "bi-heart")"></i> <span class="js-fav-count">@song.FavoriteCount</span>
+                </button>
+                @if (canCollect)
+                {
+                    <button type="button" class="btn btn-outline-secondary rounded-pill js-add-playlist" data-song-id="@song.Id"><i class="bi bi-plus-circle"></i> Thêm vào playlist</button>
+                }
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary rounded-pill" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path)"><i class="bi bi-heart"></i> @song.FavoriteCount · Đăng nhập để yêu thích</a>
+            }
+            @if (song.Status == SongStatus.Approved && song.Visibility != SongVisibility.Private)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary rounded-pill" data-bs-toggle="dropdown" type="button"><i class="bi bi-share"></i> Chia sẻ</button>
+                    <div class="dropdown-menu share-menu p-3 shadow">
+                        <label class="form-label small text-body-secondary">Link chia sẻ bài hát</label>
+                        <div class="input-group mb-2">
+                            <input class="form-control" id="shareUrl" value="@shareUrl" readonly />
+                            <button class="btn btn-primary js-copy" type="button" data-url="@shareUrl" data-song-id="@song.Id"><i class="bi bi-clipboard"></i> Sao chép</button>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-secondary js-share-out" data-song-id="@song.Id" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(shareUrl)"><i class="bi bi-facebook"></i> Facebook</a>
+                            <a class="btn btn-sm btn-outline-secondary js-share-out" data-song-id="@song.Id" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(shareUrl)&text=@Uri.EscapeDataString(song.Title)"><i class="bi bi-twitter-x"></i> X</a>
+                            <a class="btn btn-sm btn-outline-secondary js-share-out" data-song-id="@song.Id" href="mailto:?subject=@Uri.EscapeDataString(song.Title)&body=@Uri.EscapeDataString(shareUrl)"><i class="bi bi-envelope"></i> Email</a>
+                        </div>
+                        @if (song.Visibility == SongVisibility.Unlisted)
+                        {
+                            <div class="small text-body-secondary mt-2"><i class="bi bi-link-45deg"></i> Bài hát ở chế độ "chỉ người có link": không hiện ở trang khám phá.</div>
+                        }
+                    </div>
+                </div>
+            }
+            @if (Model.CanEdit)
+            {
+                <a class="btn btn-outline-secondary rounded-pill" asp-action="Edit" asp-route-id="@song.Id"><i class="bi bi-pencil"></i> Sửa</a>
+                <form asp-action="Delete" asp-route-id="@song.Id" method="post" class="d-inline" data-confirm="Xoá vĩnh viễn bài hát &quot;@song.Title&quot;? File nhạc, bình luận, lượt nghe liên quan cũng bị xoá.">
+                    <button class="btn btn-outline-danger rounded-pill" type="submit"><i class="bi bi-trash"></i> Xoá</button>
+                </form>
+            }
+            @if (Model.IsAuthenticated && song.UploaderId != User.UserId())
+            {
+                <button type="button" class="btn btn-link text-body-secondary" data-bs-toggle="modal" data-bs-target="#reportModal"><i class="bi bi-flag"></i> Báo cáo</button>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="panel mb-4">
+                <h2 class="panel-title"><i class="bi bi-card-text"></i> Giới thiệu</h2>
+                <p class="mb-0 pre-line">@Model.Description</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Lyrics))
+        {
+            <div class="panel mb-4">
+                <h2 class="panel-title"><i class="bi bi-music-note"></i> Lời bài hát</h2>
+                <div class="lyrics pre-line">@Model.Lyrics</div>
+            </div>
+        }
+
+        <div class="panel">
+            <h2 class="panel-title"><i class="bi bi-chat-dots"></i> Bình luận <span class="text-body-secondary fw-normal">(<span id="commentCount">@Model.CommentCount</span>)</span></h2>
+            @if (Model.IsAuthenticated)
+            {
+                <form id="commentForm" class="comment-form" data-song-id="@song.Id" data-token="@token">
+                    <span class="avatar sm" style="--hue:@((Context.Session.GetString(SessionKeys.DisplayName) ?? "").HueOf())">@((Context.Session.GetString(SessionKeys.DisplayName) ?? User.Identity!.Name).Initials())</span>
+                    <textarea name="content" class="form-control" rows="2" maxlength="500" placeholder="Viết cảm nhận của bạn..." required></textarea>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button>
+                </form>
+            }
+            else
+            {
+                <div class="small text-body-secondary mb-3"><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Đăng nhập</a> để bình luận.</div>
+            }
+            <div id="commentList" class="ajax-region" data-url="@Url.Action("List", "Comments", new { songId = song.Id, t = token })">
+                <div class="text-center text-body-secondary py-3"><span class="spinner-border spinner-border-sm"></span> Đang tải bình luận...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="panel">
+            <h2 class="panel-title"><i class="bi bi-stars"></i> Có thể bạn thích</h2>
+            @if (Model.Related.Count == 0)
+            {
+                <div class="small text-body-secondary">Chưa có bài liên quan.</div>
+            }
+            <div class="mini-list" data-queue>
+                @foreach (var r in Model.Related)
+                {
+                    <div class="mini-item" data-song="@r.ToPlayerJson()" data-song-id="@r.Id">
+                        <div class="mini-cover"><partial name="_Cover" model="r" /><button type="button" class="row-play js-play" aria-label="Phát"><i class="bi bi-play-fill"></i></button></div>
+                        <div class="min-w-0">
+                            <a class="song-title text-truncate" asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
+                            <div class="song-artist text-truncate">@r.Artist · @r.PlayCount.ToCompact() lượt nghe</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.IsAuthenticated && song.UploaderId != User.UserId())
+{
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="reportForm" data-song-id="@song.Id">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-flag text-danger"></i> Báo cáo vi phạm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Lý do</label>
+                    <select class="form-select mb-3" name="reason">
+                        @foreach (var reason in Enum.GetValues<ReportReason>())
+                        {
+                            <option value="@reason">@reason.DisplayName()</option>
+                        }
+                    </select>
+                    <label class="form-label">Chi tiết (không bắt buộc)</label>
+                    <textarea class="form-control" name="details" rows="3" maxlength="500" placeholder="Mô tả vấn đề để ban kiểm duyệt xử lý nhanh hơn"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-send"></i> Gửi báo cáo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>MelodyShare.initSongDetails();</script>
+}

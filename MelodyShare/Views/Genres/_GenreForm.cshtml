@@ -1,0 +1,24 @@
+@model Genre
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" autofocus />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <input asp-for="Description" class="form-control" />
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ColorHex" class="form-label"></label>
+    <div class="d-flex gap-2 align-items-center">
+        <input type="color" class="form-control form-control-color" id="colorPicker" value="@Model.ColorHex" title="Chọn màu" />
+        <input asp-for="ColorHex" class="form-control" style="max-width:9rem" />
+    </div>
+    <span asp-validation-for="ColorHex" class="text-danger small"></span>
+</div>
+<div class="form-check form-switch mb-4">
+    <input asp-for="IsActive" class="form-check-input" role="switch" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>

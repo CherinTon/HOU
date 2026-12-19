@@ -1,0 +1,191 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var theme = Context.Request.Cookies[HomeController.ThemeCookie] == "light" ? "light" : "dark";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isStaff = User.IsStaff();
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) => controller == c && (a == null || action == a) ? "active" : "";
+    var displayName = Context.Session.GetString(SessionKeys.DisplayName) ?? User.Identity?.Name ?? "";
+    var roleName = Context.Session.GetString(SessionKeys.RoleName)
+                   ?? (isAdmin ? AppRoles.DisplayName(AppRoles.Admin) : isStaff ? AppRoles.DisplayName(AppRoles.Moderator) : AppRoles.DisplayName(AppRoles.Member));
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="@theme">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@(ViewData["Title"] is string t ? t + " · " : "")MelodyShare</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(signedIn ? "signed-in" : "guest")">
+<div class="app-shell">
+    <!-- ============ Thanh điều hướng bên trái ============ -->
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark"><i class="bi bi-soundwave"></i></span>
+            <span class="brand-text">Melody<b>Share</b></span>
+        </a>
+
+        <nav class="side-nav">
+            <div class="nav-label">Nghe nhạc</div>
+            <a class="side-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Trang chủ</a>
+            <a class="side-link @Active("Songs", "Index")" asp-controller="Songs" asp-action="Index"><i class="bi bi-compass"></i> Khám phá bài hát</a>
+            <a class="side-link @Active("Playlists", "Discover")" asp-controller="Playlists" asp-action="Discover"><i class="bi bi-collection-play"></i> Playlist cộng đồng</a>
+
+            @if (signedIn)
+            {
+                <div class="nav-label">Thư viện của tôi</div>
+                <a class="side-link @Active("Songs", "Upload")" asp-controller="Songs" asp-action="Upload"><i class="bi bi-cloud-arrow-up"></i> Tải nhạc lên</a>
+                <a class="side-link @Active("Songs", "Mine")" asp-controller="Songs" asp-action="Mine"><i class="bi bi-music-note-list"></i> Bài hát của tôi</a>
+                <a class="side-link @(controller == "Playlists" && action != "Discover" ? "active" : "")" asp-controller="Playlists" asp-action="Index"><i class="bi bi-list-stars"></i> Playlist của tôi</a>
+                <a class="side-link @Active("Favorites")" asp-controller="Favorites" asp-action="Index"><i class="bi bi-heart"></i> Yêu thích</a>
+            }
+
+            @if (isStaff)
+            {
+                <div class="nav-label">Quản trị</div>
+                <a class="side-link @Active("Moderation")" asp-controller="Moderation" asp-action="Index">
+                    <i class="bi bi-shield-check"></i> Kiểm duyệt nội dung <span class="nav-badge d-none" id="moderationBadge"></span>
+                </a>
+                <a class="side-link @Active("Genres")" asp-controller="Genres" asp-action="Index"><i class="bi bi-tags"></i> Thể loại</a>
+                <a class="side-link @Active("Statistics")" asp-controller="Statistics" asp-action="Index"><i class="bi bi-bar-chart-line"></i> Thống kê</a>
+                @if (isAdmin)
+                {
+                    <a class="side-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Tài khoản</a>
+                }
+            }
+        </nav>
+
+        <div class="side-footer">
+            <a asp-controller="Home" asp-action="About" class="@Active("Home", "About")"><i class="bi bi-info-circle"></i> Giới thiệu</a>
+            <div class="small text-secondary-emphasis mt-1">Đề 22 · Lập trình Web nâng cao</div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" data-toggle-sidebar></div>
+
+    <!-- ============ Nội dung chính ============ -->
+    <div class="main-area">
+        <header class="topbar">
+            <button class="icon-btn d-lg-none" type="button" data-toggle-sidebar aria-label="Mở menu"><i class="bi bi-list"></i></button>
+
+            <form class="top-search" asp-controller="Songs" asp-action="Index" method="get" role="search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="keyword" placeholder="Tìm bài hát, nghệ sĩ, album..." aria-label="Tìm kiếm" value="@(controller == "Songs" && action == "Index" ? Context.Request.Query["keyword"].ToString() : "")" />
+            </form>
+
+            <div class="top-actions">
+                <button class="icon-btn" type="button" id="themeToggle" title="Đổi giao diện sáng / tối">
+                    <i class="bi @(theme == "dark" ? "bi-sun" : "bi-moon-stars")"></i>
+                </button>
+
+                @if (signedIn)
+                {
+                    <a class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1" asp-controller="Songs" asp-action="Upload">
+                        <i class="bi bi-cloud-arrow-up"></i> Tải lên
+                    </a>
+                    <div class="dropdown">
+                        <button class="user-chip" data-bs-toggle="dropdown" type="button" aria-label="Tài khoản">
+                            <span class="avatar" style="--hue:@displayName.HueOf()">@displayName.Initials()</span>
+                            <span class="d-none d-sm-block text-start lh-sm">
+                                <span class="d-block fw-semibold">@displayName</span>
+                                <span class="d-block small text-body-secondary">@roleName</span>
+                            </span>
+                            <i class="bi bi-chevron-down small"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/u/@User.UserId()"><i class="bi bi-person-badge"></i> Trang cá nhân công khai</a></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-gear"></i> Hồ sơ & mật khẩu</a></li>
+                            @if (Context.Session.GetString(SessionKeys.LoginAt) is string loginAt)
+                            {
+                                <li><span class="dropdown-item-text small text-body-secondary"><i class="bi bi-clock-history"></i> Đăng nhập lúc @loginAt</span></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                    <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Đăng nhập</a>
+                }
+            </div>
+        </header>
+
+        <main class="page" id="main">
+            @RenderBody()
+        </main>
+
+        <footer class="page-footer">
+            <span>© 2026 MelodyShare — Bài tập lớn Lập trình Web nâng cao (Đề 22)</span>
+            <span>ASP.NET Core MVC · EF Core · Identity</span>
+        </footer>
+    </div>
+</div>
+
+<!-- ============ Trình phát nhạc cố định ở đáy trang ============ -->
+<div class="player" id="player" data-signed-in="@(signedIn ? "1" : "0")">
+    <div class="player-track">
+        <div class="player-cover" id="playerCover"><i class="bi bi-music-note-beamed"></i></div>
+        <div class="min-w-0">
+            <a class="player-title text-truncate" id="playerTitle" href="#">Chưa phát bài nào</a>
+            <div class="player-artist text-truncate" id="playerArtist">Chọn một bài hát để bắt đầu</div>
+        </div>
+    </div>
+    <div class="player-center">
+        <div class="player-buttons">
+            <button type="button" class="icon-btn" id="btnShuffle" title="Phát ngẫu nhiên"><i class="bi bi-shuffle"></i></button>
+            <button type="button" class="icon-btn" id="btnPrev" title="Bài trước"><i class="bi bi-skip-start-fill"></i></button>
+            <button type="button" class="play-main" id="btnPlay" title="Phát / tạm dừng" disabled><i class="bi bi-play-fill"></i></button>
+            <button type="button" class="icon-btn" id="btnNext" title="Bài tiếp"><i class="bi bi-skip-end-fill"></i></button>
+            <button type="button" class="icon-btn" id="btnRepeat" title="Lặp lại"><i class="bi bi-repeat"></i></button>
+        </div>
+        <div class="player-progress">
+            <span id="timeCurrent">0:00</span>
+            <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Tua" />
+            <span id="timeTotal">0:00</span>
+        </div>
+    </div>
+    <div class="player-right">
+        <button type="button" class="icon-btn" id="btnPlayerFav" title="Yêu thích" disabled><i class="bi bi-heart"></i></button>
+        <i class="bi bi-volume-up text-body-secondary"></i>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng" />
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+</div>
+
+@if (signedIn)
+{
+    <partial name="_AddToPlaylistModal" />
+}
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@if (isStaff)
+{
+    <script>MelodyShare.loadModerationBadge();</script>
+}
+@foreach (var kind in new[] { "Success", "Error", "Info" })
+{
+    if (TempData[kind] is string message)
+    {
+        <script>MelodyShare.toast(@Json.Serialize(message), '@kind.ToLowerInvariant()');</script>
+    }
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

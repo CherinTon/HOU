@@ -1,0 +1,38 @@
+@model MemberPageViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+<div class="profile-head">
+    <span class="avatar xl" style="--hue:@Model.DisplayName.HueOf()">@Model.DisplayName.Initials()</span>
+    <div class="min-w-0">
+        <div class="eyebrow">Thành viên</div>
+        <h1 class="mb-1">@Model.DisplayName</h1>
+        <div class="text-body-secondary small">Tham gia @Model.JoinedOn.ToString("dd/MM/yyyy") · @Model.Songs.Count bài hát công khai · @Model.TotalPlays.ToVnNumber() lượt nghe</div>
+        @if (!string.IsNullOrEmpty(Model.Bio))
+        {
+            <p class="mt-2 mb-0">@Model.Bio</p>
+        }
+    </div>
+</div>
+
+<section class="section">
+    <div class="section-head"><h2><i class="bi bi-music-note-beamed"></i> Bài hát</h2></div>
+    @if (Model.Songs.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-music-note"></i><p>Thành viên này chưa có bài hát công khai.</p></div>
+    }
+    else
+    {
+        <div class="song-grid" data-queue>
+            @foreach (var s in Model.Songs)
+            {
+                <partial name="_SongCard" model="s" />
+            }
+        </div>
+    }
+</section>
+
+<section class="section">
+    <div class="section-head"><h2><i class="bi bi-collection-play"></i> Playlist công khai</h2></div>
+    <partial name="_PlaylistGrid" model="Model.Playlists" />
+</section>

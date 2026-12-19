@@ -1,0 +1,48 @@
+@model List<GenreRowViewModel>
+@{
+    ViewData["Title"] = "Thể loại nhạc";
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Quản trị</div>
+        <h1>Thể loại nhạc</h1>
+        <p class="text-body-secondary mb-0">Danh mục dùng khi tải nhạc lên và lọc bài hát. Danh sách thể loại đang dùng được cache; thêm / sửa sẽ làm mới cache.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Thêm thể loại</a>
+</div>
+
+<div class="panel p-0 table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Thể loại</th><th>Mô tả</th><th class="text-end">Số bài</th><th class="text-end">Lượt nghe</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td><span class="genre-swatch" style="--c:@g.ColorHex"></span> <b>@g.Name</b> <code class="small ms-1">@g.ColorHex</code></td>
+                <td class="small text-body-secondary">@g.Description</td>
+                <td class="text-end">@g.SongCount</td>
+                <td class="text-end">@g.PlayCount.ToVnNumber()</td>
+                <td>
+                    @if (g.IsActive)
+                    {
+                        <span class="badge badge-soft-success">Đang sử dụng</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-soft-muted">Tạm ẩn</span>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@g.Id"><i class="bi bi-pencil"></i> Sửa</a>
+                    <form asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline" data-confirm="Xoá thể loại &quot;@g.Name&quot;?">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" disabled="@(g.SongCount > 0)" title="@(g.SongCount > 0 ? "Đang có bài hát, không xoá được" : "Xoá")"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="small text-body-secondary mt-2"><i class="bi bi-braces"></i> API công khai: <a href="/Genres/Api" target="_blank">/Genres/Api</a> (JSON, Response Cache 5 phút).</div>

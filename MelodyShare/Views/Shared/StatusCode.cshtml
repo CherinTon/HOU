@@ -1,0 +1,22 @@
+@{
+    var code = ViewBag.Code as int? ?? 404;
+    var (title, text, icon) = code switch
+    {
+        404 => ("Không tìm thấy trang", "Bài hát, playlist hoặc trang bạn tìm không tồn tại, đã bị xoá hoặc bạn không có quyền xem.", "bi-music-note-beamed"),
+        403 => ("Bạn không có quyền truy cập", "Chức năng này dành cho tài khoản có vai trò phù hợp.", "bi-shield-lock"),
+        400 => ("Yêu cầu không hợp lệ", "Dữ liệu gửi lên không hợp lệ hoặc phiên làm việc đã hết hạn. Hãy tải lại trang rồi thử lại.", "bi-exclamation-triangle"),
+        413 => ("File quá lớn", "File gửi lên vượt quá dung lượng cho phép.", "bi-file-earmark-x"),
+        _ => ("Có lỗi xảy ra", "Vui lòng thử lại sau.", "bi-exclamation-octagon")
+    };
+    ViewData["Title"] = title;
+}
+<div class="status-page">
+    <div class="status-icon"><i class="bi @icon"></i></div>
+    <div class="status-code">@code</div>
+    <h1>@title</h1>
+    <p class="text-body-secondary">@text</p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Trang chủ</a>
+        <a class="btn btn-outline-secondary" asp-controller="Songs" asp-action="Index"><i class="bi bi-compass"></i> Khám phá bài hát</a>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+@model List<UserRowViewModel>
+@{
+    var me = User.UserId();
+}
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-people"></i><p>Không tìm thấy tài khoản phù hợp.</p></div>
+}
+else
+{
+    <div class="panel p-0 table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Tài khoản</th><th>Vai trò</th><th class="text-end">Bài hát</th><th class="text-end">Playlist</th><th>Tham gia</th><th>Trạng thái</th><th class="text-end">Khoá</th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                var self = u.Id == me;
+                <tr data-user-id="@u.Id" class="@(u.IsLocked ? "is-locked" : "")">
+                    <td>
+                        <a class="d-inline-flex align-items-center gap-2 text-reset" href="/u/@u.Id">
+                            <span class="avatar sm" style="--hue:@u.DisplayName.HueOf()">@u.DisplayName.Initials()</span>
+                            <span><b>@u.DisplayName</b> @if (self) { <span class="badge badge-soft-muted">Bạn</span> }<span class="d-block small text-body-secondary">@u.Email</span></span>
+                        </a>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm js-role" disabled="@self" data-current="@u.Role" style="min-width:10rem">
+                            @foreach (var role in AppRoles.All)
+                            {
+                                <option value="@role" selected="@(role == u.Role)">@AppRoles.DisplayName(role)</option>
+                            }
+                        </select>
+                    </td>
+                    <td class="text-end">@u.SongCount</td>
+                    <td class="text-end">@u.PlaylistCount</td>
+                    <td class="small">@u.JoinedOn.ToString("dd/MM/yyyy")</td>
+                    <td class="js-lock-label">
+                        @if (u.IsLocked)
+                        {
+                            <span class="badge badge-soft-danger"><i class="bi bi-lock"></i> Đã khoá</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-soft-success">Hoạt động</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger") js-lock" disabled="@self">
+                            <i class="bi @(u.IsLocked ? "bi-unlock" : "bi-lock")"></i> @(u.IsLocked ? "Mở khoá" : "Khoá")
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

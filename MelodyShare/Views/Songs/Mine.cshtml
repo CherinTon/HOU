@@ -1,0 +1,52 @@
+@model List<SongCardViewModel>
+@{
+    ViewData["Title"] = "Bài hát của tôi";
+    var counts = (Dictionary<SongStatus, int>)ViewBag.Counts;
+    var current = ViewBag.Status as SongStatus?;
+    var notes = (Dictionary<int, string>)ViewBag.Notes;
+    ViewData["ShowStatus"] = true;
+    var total = counts.Values.Sum();
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Thư viện của tôi</div>
+        <h1>Bài hát của tôi</h1>
+        <p class="text-body-secondary mb-0">Theo dõi trạng thái kiểm duyệt và lượt nghe các bài bạn đã tải lên.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Upload"><i class="bi bi-cloud-arrow-up"></i> Tải nhạc lên</a>
+</div>
+
+<div class="tabs-pill mb-3">
+    <a class="@(current == null ? "active" : "")" asp-action="Mine">Tất cả <span>@total</span></a>
+    @foreach (var status in Enum.GetValues<SongStatus>())
+    {
+        <a class="@(current == status ? "active" : "")" asp-action="Mine" asp-route-status="@status">@status.DisplayName() <span>@counts.GetValueOrDefault(status)</span></a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-cloud-arrow-up"></i>
+        <p>Chưa có bài hát nào ở mục này.</p>
+        <a class="btn btn-primary btn-sm" asp-action="Upload">Tải bài đầu tiên</a>
+    </div>
+}
+else
+{
+    <div class="panel p-0">
+        <div class="song-list" data-queue>
+            @{ var i = 1; }
+            @foreach (var song in Model)
+            {
+                ViewData["Index"] = i++;
+                <partial name="_SongRow" model="song" />
+                if (notes.TryGetValue(song.Id, out var note))
+                {
+                    <div class="row-note"><i class="bi bi-chat-left-text"></i> Ban kiểm duyệt: @note</div>
+                }
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,16 @@
+@model (int Page, int TotalPages)
+@* Nút phân trang: JS bắt sự kiện click [data-page] để tải trang bằng AJAX. *@
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, start + 4);
+    start = Math.Max(1, end - 4);
+    <nav class="pager" aria-label="Phân trang">
+        <button type="button" class="page-btn" data-page="@(Model.Page - 1)" disabled="@(Model.Page <= 1)" aria-label="Trang trước"><i class="bi bi-chevron-left"></i></button>
+        @for (var i = start; i <= end; i++)
+        {
+            <button type="button" class="page-btn @(i == Model.Page ? "active" : "")" data-page="@i">@i</button>
+        }
+        <button type="button" class="page-btn" data-page="@(Model.Page + 1)" disabled="@(Model.Page >= Model.TotalPages)" aria-label="Trang sau"><i class="bi bi-chevron-right"></i></button>
+    </nav>
+}

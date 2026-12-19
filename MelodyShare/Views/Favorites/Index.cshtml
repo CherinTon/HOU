@@ -1,0 +1,39 @@
+@model List<SongCardViewModel>
+@{
+    ViewData["Title"] = "Bài hát yêu thích";
+    var total = Model.Sum(s => s.DurationSeconds);
+}
+<section class="collection-head" style="--c:#ec4899">
+    <div class="collection-art fav-art"><i class="bi bi-heart-fill"></i></div>
+    <div class="min-w-0">
+        <div class="eyebrow">Thư viện của tôi</div>
+        <h1>Bài hát yêu thích</h1>
+        <div class="text-body-secondary">@Model.Count bài · @total.ToDuration()</div>
+        @if (Model.Count > 0)
+        {
+            <button type="button" class="btn btn-primary rounded-pill px-4 mt-3 js-play-all" data-target="#favList"><i class="bi bi-play-fill"></i> Phát tất cả</button>
+        }
+    </div>
+</section>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-heart"></i>
+        <p>Bạn chưa thả tim bài hát nào.</p>
+        <a class="btn btn-primary btn-sm" asp-controller="Songs" asp-action="Index">Khám phá bài hát</a>
+    </div>
+}
+else
+{
+    <div class="panel p-0">
+        <div class="song-list" id="favList" data-queue data-remove-on-unfav>
+            @{ var i = 1; }
+            @foreach (var song in Model)
+            {
+                ViewData["Index"] = i++;
+                <partial name="_SongRow" model="song" />
+            }
+        </div>
+    </div>
+}

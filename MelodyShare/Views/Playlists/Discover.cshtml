@@ -1,0 +1,22 @@
+@model List<PlaylistCardViewModel>
+@{
+    ViewData["Title"] = "Playlist cộng đồng";
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Khám phá</div>
+        <h1>Playlist cộng đồng</h1>
+        <p class="text-body-secondary mb-0">Những tuyển tập được thành viên chia sẻ công khai.</p>
+    </div>
+</div>
+
+<form class="filter-bar" id="playlistFilter" data-url="@Url.Action("DiscoverSearch")" data-target="#playlistResults" autocomplete="off">
+    <div class="filter-search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="keyword" value="@ViewBag.Keyword" placeholder="Tìm theo tên playlist, mô tả, người tạo..." />
+    </div>
+</form>
+
+<div id="playlistResults" class="ajax-region">
+    <partial name="_PlaylistGrid" model="Model" />
+</div>

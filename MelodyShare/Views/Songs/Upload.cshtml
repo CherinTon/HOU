@@ -1,0 +1,61 @@
+@model SongUploadViewModel
+@{
+    ViewData["Title"] = "Tải nhạc lên";
+    var isStaff = User.IsStaff();
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Thư viện của tôi</div>
+        <h1>Tải nhạc lên</h1>
+        <p class="text-body-secondary mb-0">
+            @(isStaff ? "Bạn thuộc ban quản trị: bài hát được duyệt ngay sau khi tải lên." : "Bài hát sẽ hiển thị công khai sau khi ban kiểm duyệt duyệt (thường trong ngày).")
+        </p>
+    </div>
+</div>
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="row g-4" id="uploadForm">
+    <div class="col-lg-4">
+        <div class="panel h-100">
+            <label class="drop-zone" id="audioDrop" for="AudioFile">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span class="fw-semibold">Chọn hoặc kéo thả file nhạc</span>
+                <span class="small text-body-secondary">@ViewBag.AllowedAudio · tối đa @ViewBag.MaxAudioMb MB</span>
+                <input type="file" id="AudioFile" name="AudioFile" accept="@ViewBag.AllowedAudio,audio/*" data-max-mb="@ViewBag.MaxAudioMb" required />
+            </label>
+            <span class="text-danger small d-block mt-1" asp-validation-for="AudioFile"></span>
+            <div class="file-info d-none" id="audioInfo">
+                <div class="d-flex justify-content-between small"><span id="audioName" class="text-truncate"></span><span id="audioSize" class="text-body-secondary"></span></div>
+                <audio id="audioPreview" controls class="w-100 mt-2"></audio>
+                <div class="small text-body-secondary mt-1">Thời lượng đo được: <b id="audioDuration">--:--</b></div>
+            </div>
+            <input type="hidden" asp-for="DurationSeconds" />
+
+            <hr />
+            <label class="form-label" for="CoverFile">Ảnh bìa (không bắt buộc)</label>
+            <div class="cover-pick">
+                <div class="cover-preview" id="coverPreview"><i class="bi bi-image"></i></div>
+                <div class="flex-grow-1">
+                    <input type="file" class="form-control form-control-sm" id="CoverFile" name="CoverFile" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="small text-body-secondary mt-1">JPG, PNG, WEBP · tối đa 2 MB. Không có ảnh thì hệ thống tự tạo bìa theo màu thể loại.</div>
+                    <span class="text-danger small" asp-validation-for="CoverFile"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="panel">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <partial name="_SongForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4" id="uploadSubmit"><i class="bi bi-cloud-arrow-up"></i> Tải lên</button>
+                <a asp-action="Mine" class="btn btn-outline-secondary">Huỷ</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>MelodyShare.initUpload();</script>
+}

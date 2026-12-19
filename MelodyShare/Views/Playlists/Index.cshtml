@@ -1,0 +1,30 @@
+@model List<PlaylistCardViewModel>
+@{
+    ViewData["Title"] = "Playlist của tôi";
+}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Thư viện của tôi</div>
+        <h1>Playlist của tôi</h1>
+        <p class="text-body-secondary mb-0">Playlist công khai hiện ở trang cộng đồng; playlist riêng tư chỉ mở được bằng link chia sẻ của bạn.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Tạo playlist</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-list-stars"></i>
+        <p>Bạn chưa có playlist nào.</p>
+        <a class="btn btn-primary btn-sm" asp-action="Create">Tạo playlist đầu tiên</a>
+    </div>
+}
+else
+{
+    <div class="playlist-grid">
+        @foreach (var p in Model)
+        {
+            <partial name="_PlaylistCard" model="p" />
+        }
+    </div>
+}

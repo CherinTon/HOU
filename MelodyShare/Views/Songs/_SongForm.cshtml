@@ -1,0 +1,52 @@
+﻿@* Các trường dùng chung cho form Tải lên và Sửa bài hát. Model là SongUploadViewModel hoặc SongEditViewModel. *@
+@model dynamic
+<div class="row g-3">
+    <div class="col-md-7">
+        <label class="form-label" for="Title">Tên bài hát <span class="text-danger">*</span></label>
+        <input class="form-control" id="Title" name="Title" value="@Model.Title" maxlength="150"
+               data-val="true" data-val-required="Vui lòng nhập tên bài hát." data-val-length="Tên bài hát tối đa 150 ký tự." data-val-length-max="150" />
+        @Html.ValidationMessage("Title", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-5">
+        <label class="form-label" for="Artist">Nghệ sĩ / ban nhạc <span class="text-danger">*</span></label>
+        <input class="form-control" id="Artist" name="Artist" value="@Model.Artist" maxlength="100"
+               data-val="true" data-val-required="Vui lòng nhập tên nghệ sĩ." data-val-length="Tên nghệ sĩ tối đa 100 ký tự." data-val-length-max="100" />
+        @Html.ValidationMessage("Artist", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-5">
+        <label class="form-label" for="Album">Album</label>
+        <input class="form-control" id="Album" name="Album" value="@Model.Album" maxlength="100" />
+        @Html.ValidationMessage("Album", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="GenreId">Thể loại <span class="text-danger">*</span></label>
+        <select class="form-select" id="GenreId" name="GenreId" data-val="true" data-val-required="Vui lòng chọn thể loại.">
+            <option value="">-- Chọn thể loại --</option>
+            @foreach (var g in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Genres)
+            {
+                <option value="@g.Value" selected="@(g.Value == Model.GenreId?.ToString())">@g.Text</option>
+            }
+        </select>
+        @Html.ValidationMessage("GenreId", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="Visibility">Phạm vi chia sẻ</label>
+        <select class="form-select" id="Visibility" name="Visibility">
+            @foreach (var v in Enum.GetValues<SongVisibility>())
+            {
+                <option value="@v" selected="@(v == (SongVisibility)Model.Visibility)">@v.DisplayName()</option>
+            }
+        </select>
+        @Html.ValidationMessage("Visibility", new { @class = "text-danger small" })
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="Description">Mô tả</label>
+        <textarea class="form-control" id="Description" name="Description" rows="2" maxlength="1000" placeholder="Câu chuyện phía sau bài hát, người phối khí...">@Model.Description</textarea>
+        @Html.ValidationMessage("Description", new { @class = "text-danger small" })
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="Lyrics">Lời bài hát</label>
+        <textarea class="form-control" id="Lyrics" name="Lyrics" rows="5" maxlength="4000">@Model.Lyrics</textarea>
+        @Html.ValidationMessage("Lyrics", new { @class = "text-danger small" })
+    </div>
+</div>

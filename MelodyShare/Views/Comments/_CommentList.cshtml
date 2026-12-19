@@ -1,0 +1,35 @@
+@model CommentListViewModel
+@if (Model.Items.Count == 0)
+{
+    <div class="small text-body-secondary py-2">Chưa có bình luận nào. Hãy là người đầu tiên!</div>
+}
+<ul class="comment-list">
+    @foreach (var c in Model.Items)
+    {
+        <li class="comment @(c.IsHidden ? "is-hidden" : "")" data-comment-id="@c.Id">
+            <a href="/u/@c.UserId" class="avatar sm" style="--hue:@c.UserName.HueOf()">@c.UserName.Initials()</a>
+            <div class="min-w-0 flex-grow-1">
+                <div class="comment-head">
+                    <a href="/u/@c.UserId" class="fw-semibold text-reset">@c.UserName</a>
+                    <span class="small text-body-secondary">@c.CreatedAt.ToRelative()</span>
+                    @if (c.IsHidden)
+                    {
+                        <span class="badge badge-soft-muted">Đã ẩn</span>
+                    }
+                </div>
+                @* Razor tự encode nội dung => chuỗi HTML/script người dùng nhập chỉ hiện dạng chữ (chống XSS). *@
+                <div class="comment-body pre-line">@c.Content</div>
+            </div>
+            @if (Model.CanModerate || c.UserId == User.UserId())
+            {
+                <div class="comment-tools">
+                    @if (Model.CanModerate)
+                    {
+                        <button type="button" class="icon-btn sm js-comment-op" data-op="toggle" title="@(c.IsHidden ? "Hiện lại" : "Ẩn bình luận")"><i class="bi @(c.IsHidden ? "bi-eye" : "bi-eye-slash")"></i></button>
+                    }
+                    <button type="button" class="icon-btn sm text-danger js-comment-op" data-op="delete" title="Xoá"><i class="bi bi-trash"></i></button>
+                </div>
+            }
+        </li>
+    }
+</ul>

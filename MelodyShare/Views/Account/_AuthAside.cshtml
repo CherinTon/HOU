@@ -1,0 +1,19 @@
+<div class="auth-aside">
+    <a class="brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-mark"><i class="bi bi-soundwave"></i></span>
+        <span class="brand-text">Melody<b>Share</b></span>
+    </a>
+    <h2>Âm nhạc hay hơn khi được chia sẻ.</h2>
+    <ul>
+        <li><i class="bi bi-cloud-arrow-up"></i> Tải lên bản thu của bạn</li>
+        <li><i class="bi bi-list-stars"></i> Tạo playlist theo tâm trạng</li>
+        <li><i class="bi bi-heart"></i> Lưu bài hát yêu thích</li>
+        <li><i class="bi bi-share"></i> Gửi link cho bạn bè chỉ một chạm</li>
+    </ul>
+    <div class="hero-eq small" aria-hidden="true">
+        @for (var i = 0; i < 10; i++)
+        {
+            <span style="--i:@i"></span>
+        }
+    </div>
+</div>

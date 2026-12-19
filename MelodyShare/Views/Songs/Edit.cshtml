@@ -1,0 +1,64 @@
+@model SongEditViewModel
+@{
+    ViewData["Title"] = "Sửa bài hát";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Bài hát</div>
+        <h1>Sửa thông tin: @Model.Title</h1>
+        <p class="text-body-secondary mb-0">File nhạc không đổi được; muốn thay file hãy xoá bài và tải lên lại.</p>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại</a>
+</div>
+
+@if (Model.Status == SongStatus.Rejected)
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle"></i> Bài hát đang bị từ chối. Sau khi bạn lưu, bài sẽ được gửi kiểm duyệt lại.</div>
+}
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel">
+            <label class="form-label" for="CoverFile">Ảnh bìa</label>
+            <div class="cover-pick">
+                <div class="cover-preview" id="coverPreview">
+                    @if (Model.HasCover)
+                    {
+                        <img src="/Songs/Cover/@Model.Id" alt="Ảnh bìa hiện tại" />
+                    }
+                    else
+                    {
+                        <i class="bi bi-image"></i>
+                    }
+                </div>
+                <div class="flex-grow-1">
+                    <input type="file" class="form-control form-control-sm" id="CoverFile" name="CoverFile" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="text-danger small" asp-validation-for="CoverFile"></span>
+                    @if (Model.HasCover)
+                    {
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" asp-for="RemoveCover" />
+                            <label class="form-check-label small" asp-for="RemoveCover"></label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="panel">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <partial name="_SongForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2"></i> Lưu thay đổi</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Huỷ</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>MelodyShare.initUpload();</script>
+}
